@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+*.user
+.vs/
+# never upload keys or personal data
+*.key
+.env
+settings.json
+notes/
