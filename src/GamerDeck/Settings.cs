@@ -23,6 +23,10 @@ public class Settings
 {
     public List<InputSetting> Inputs { get; set; } = new();
     public bool AiMuted { get; set; }
+    public string Model { get; set; } = "claude-haiku-5-5";
+    public string Game { get; set; } = "Fallout 4";
+    public string VoiceName { get; set; } = "";
+    public string CameraId { get; set; } = "";
     public KeyBind? AiKey { get; set; }
 
     private static readonly string Folder =

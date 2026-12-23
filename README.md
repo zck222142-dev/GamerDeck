@@ -2,21 +2,31 @@
 
 A gaming buddy for Windows. It will watch your game, listen, take notes and talk back.
 
-## Works now (v0.2)
+## Works now (v0.3)
 
-- Add and remove inputs: mic, capture card sound, desktop sound
-- A level bar for each one, so you can see it hears you
-- Mute each one, with an optional keybind
-- An AI voice mute button, ready for when it can talk
-- Its own installer and one-press updates
+- Chat with Claude, with replies read aloud in a Windows voice
+- **Look at my game:** sends one picture from your capture card with your message
+- Notes saved per game, compressed
+- Web search
+- Inputs with level bars, mutes and keybinds
+- Installer and one-press updates
 
-Your audio is not recorded or sent anywhere. The app only contacts GitHub to check for updates.
+## Set up the brain
+
+1. Get an API key at <https://platform.claude.com>, add some credit and set a spending limit.
+2. Paste the key into the **SETUP** tab and press **Save key**.
+
+To talk instead of type on Windows 10 or 11, click the chat box and press **Windows + H**.
 
 ## Not built yet
 
-- Turning speech into text and writing notes
-- Watching the game picture and pausing in cutscenes
-- Talking back, choosing voices and searching the web
+- Hearing your mic and the game by itself
+- Watching all the time and pausing in cutscenes
+
+## What leaves your PC
+
+Your chat, your notes for the current game and any picture you include go to Anthropic.
+Web searches run there too. The app asks GitHub for updates. Your audio is not sent or saved.
 
 ## Install
 

@@ -1,0 +1,157 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using GamerDeck.Ai;
+using GamerDeck.Vision;
+using GamerDeck.Voice;
+
+namespace GamerDeck;
+
+public record ChatLine(string Who, string Text);
+
+public partial class MainWindow
+{
+    private readonly ObservableCollection<ChatLine> _chat = new();
+    private readonly Claude _claude = new();
+    private readonly Speaker _speaker = new();
+    private double _spent;
+
+    private void SetUpChat()
+    {
+        Chat.ItemsSource = _chat;
+        Say("GamerDeck", KeyStore.Load() is null
+            ? "Hi! Add your API key on the SETUP tab, then talk to me here."
+            : "Hi! Ready when you are.");
+
+        ModelBox.ItemsSource = Claude.Brains;
+        ModelBox.SelectedItem = Claude.Brains.FirstOrDefault(b => b.Id == _settings.Model) ?? Claude.Brains[0];
+        ModelBox.SelectionChanged += (_, _) => { _settings.Model = ((BrainChoice)ModelBox.SelectedItem).Id; _settings.Save(); };
+
+        GameBox.Text = _settings.Game;
+        KeyText.Text = KeyStore.Load() is null ? "No key saved yet." : "A key is saved.";
+
+        VoiceBox.ItemsSource = _speaker.Voices;
+        VoiceBox.SelectedItem = _speaker.Voices.Contains(_settings.VoiceName) ? _settings.VoiceName : _speaker.Voices.FirstOrDefault();
+        VoiceBox.SelectionChanged += (_, _) => { _settings.VoiceName = VoiceBox.SelectedItem as string ?? ""; _settings.Save(); };
+
+        Tabs.SelectionChanged += (_, e) => { if (e.Source == Tabs) ShowNotes(); };
+        Loaded += async (_, _) => await ListCameras();
+    }
+
+    private async Task ListCameras()
+    {
+        try
+        {
+            var cameras = await CaptureCard.ListAsync();
+            CameraBox.ItemsSource = cameras;
+            CameraBox.SelectedItem = cameras.FirstOrDefault(c => c.Id == _settings.CameraId) ?? cameras.FirstOrDefault();
+            CameraBox.SelectionChanged += (_, _) =>
+            {
+                if (CameraBox.SelectedItem is Camera camera) { _settings.CameraId = camera.Id; _settings.Save(); }
+            };
+        }
+        catch (Exception e) { Message.Text = "Could not list capture devices: " + e.Message; }
+    }
+
+    private async Task<byte[]> Look()
+    {
+        if (CameraBox.SelectedItem is not Camera camera)
+            throw new InvalidOperationException("No capture card picked on the SETUP tab.");
+        try { return await CaptureCard.LookAsync(camera.Id); }
+        catch (Exception e)
+        {
+            throw new InvalidOperationException(
+                $"I couldn't see the game. Another app (Discord?) may be using {camera.Name}. ({e.Message})");
+        }
+    }
+
+    private void Say(string who, string text)
+    {
+        _chat.Add(new ChatLine(who, text));
+        if (_chat.Count > 200) _chat.RemoveAt(0);
+        ChatScroll.ScrollToEnd();
+    }
+
+    private async Task Send()
+    {
+        var question = Input.Text.Trim();
+        if (question.Length == 0 || !SendButton.IsEnabled) return;
+        var key = KeyStore.Load();
+        if (key is null) { Say("GamerDeck", "I need an API key first. It goes on the SETUP tab."); return; }
+
+        SendButton.IsEnabled = false;
+        _speaker.Stop();
+        Say("You", question);
+        Input.Clear();
+        try
+        {
+            byte[]? picture = null;
+            if (LookBox.IsChecked == true) { Busy.Text = "Looking..."; picture = await Look(); }
+            Busy.Text = "Thinking...";
+            var brain = (BrainChoice)ModelBox.SelectedItem;
+            var reply = await _claude.AskAsync(key, brain, GameBox.Text.Trim(), question, picture);
+            _spent += reply.Cost;
+            CostText.Text = $"About ${_spent:0.000} spent since opening";
+            Say("GamerDeck", reply.Text);
+            if (!_ai.Muted) _speaker.Say(reply.Text.Split("\n\nSources:")[0], _settings.VoiceName);
+        }
+        catch (Exception e)
+        {
+            Say("GamerDeck", "Something went wrong: " + e.Message);
+            Input.Text = question;
+        }
+        finally
+        {
+            Busy.Text = "";
+            SendButton.IsEnabled = true;
+            Input.Focus();
+        }
+    }
+
+    private void ShowNotes()
+    {
+        try
+        {
+            var notes = Notes.Load(GameBox.Text.Trim());
+            NotesBox.Text = notes.Count == 0
+                ? "No notes yet. Ask me to remember something."
+                : string.Join("\n\n", notes.AsEnumerable().Reverse().Select(n => $"{n.When:MMM d, h:mm tt}\n{n.Text}"));
+        }
+        catch (Exception e) { NotesBox.Text = "Could not read the notes: " + e.Message; }
+    }
+
+    private async void Send_Click(object sender, RoutedEventArgs e) => await Send();
+
+    private async void Input_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) { e.Handled = true; await Send(); }
+    }
+
+    private void Hush_Click(object sender, RoutedEventArgs e) => _speaker.Stop();
+
+    private void SaveKey_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            KeyStore.Save(KeyBox.Password.Trim());
+            KeyText.Text = KeyBox.Password.Trim().Length == 0 ? "Key removed." : "Key saved.";
+            KeyBox.Clear();
+        }
+        catch (Exception ex) { KeyText.Text = "Could not save: " + ex.Message; }
+    }
+
+    private void Game_Changed(object sender, RoutedEventArgs e)
+    {
+        _settings.Game = GameBox.Text.Trim();
+        _settings.Save();
+    }
+
+    private async void TestLook_Click(object sender, RoutedEventArgs e)
+    {
+        try { LookPreview.Source = Picture.Load(await Look()); Message.Text = ""; }
+        catch (Exception ex) { Message.Text = ex.Message; }
+    }
+
+    private void TestVoice_Click(object sender, RoutedEventArgs e) =>
+        _speaker.Say("Hello. This is how I sound.", _settings.VoiceName);
+}

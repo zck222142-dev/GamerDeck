@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _ai = new Row { Name = "AI voice (the AI can't talk yet)", Muted = _settings.AiMuted, Key = _settings.AiKey };
+        _ai = new Row { Name = "AI voice", Muted = _settings.AiMuted, Key = _settings.AiKey };
         _rows.Add(_ai);
         foreach (var saved in _settings.Inputs)
         {
@@ -40,6 +40,7 @@ public partial class MainWindow : Window
         PreviewKeyDown += OnKey;
         _timer.Tick += (_, _) => UpdateMeters();
         _timer.Start();
+        SetUpChat();
         UpdateText.Text = "Version " + Updater.FullVersion;
         Loaded += async (_, _) =>
         {
@@ -81,6 +82,7 @@ public partial class MainWindow : Window
     private void ToggleMute(Row row)
     {
         row.Muted = !row.Muted;
+        if (row == _ai && row.Muted) _speaker.Stop();
         if (row.Device is not null)
         {
             row.Capture?.Dispose();
@@ -200,6 +202,9 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         _timer.Stop();
+        _speaker.Dispose();
+        _settings.Game = GameBox.Text.Trim();
+        _settings.Save();
         _hotkeys?.Clear();
         foreach (var row in _rows) row.Capture?.Dispose();
         base.OnClosing(e);

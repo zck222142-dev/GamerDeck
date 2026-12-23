@@ -1,24 +1,62 @@
 <Window x:Class="GamerDeck.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="GamerDeck" Width="720" Height="460" MinWidth="620" MinHeight="300"
-        FontFamily="Segoe UI" FontSize="15">
-  <DockPanel Margin="12">
-    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-      <Button DockPanel.Dock="Right" Content="Add input" Click="Add_Click"/>
-      <Button DockPanel.Dock="Right" Content="Refresh list" Click="Refresh_Click"/>
-      <ComboBox x:Name="Devices" DisplayMemberPath="Label" Margin="4" VerticalContentAlignment="Center"/>
+        Title="GamerDeck" Width="820" Height="620" MinWidth="680" MinHeight="420"
+        Background="{StaticResource Back}" Foreground="{StaticResource Green}"
+        FontFamily="Consolas" FontSize="15">
+  <Grid>
+  <Border Margin="10" BorderBrush="{StaticResource Green}" BorderThickness="2" CornerRadius="14" Padding="12">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="4,0,4,8">
+      <TextBlock DockPanel.Dock="Right" x:Name="CostText" VerticalAlignment="Bottom" FontSize="13"/>
+      <TextBlock Text="GAMERDECK" FontSize="26" FontWeight="Bold">
+        <TextBlock.Effect><DropShadowEffect Color="#33FF77" BlurRadius="12" ShadowDepth="0"/></TextBlock.Effect>
+      </TextBlock>
     </DockPanel>
     <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
       <Button x:Name="UpdateButton" DockPanel.Dock="Right" Content="Check for updates" Click="Update_Click"/>
       <TextBlock x:Name="UpdateText" VerticalAlignment="Center" Margin="4" TextWrapping="Wrap"/>
     </DockPanel>
     <TextBlock x:Name="Message" DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="4,8,4,0"/>
+    <TabControl x:Name="Tabs">
+      <TabItem Header="CHAT">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Bottom">
+            <Button DockPanel.Dock="Right" x:Name="SendButton" Content="Send" Click="Send_Click"/>
+            <Button DockPanel.Dock="Right" Content="Hush" Click="Hush_Click"/>
+            <TextBox x:Name="Input" Margin="4" KeyDown="Input_KeyDown" FontFamily="Verdana" TextWrapping="Wrap" MaxHeight="90"/>
+          </DockPanel>
+          <WrapPanel DockPanel.Dock="Bottom" Margin="4">
+            <CheckBox x:Name="LookBox" Content="Look at my game" Margin="0,0,20,0"/>
+            <TextBlock x:Name="Busy"/>
+          </WrapPanel>
+          <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="Chat">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="4,0,4,12">
+                    <TextBlock Text="{Binding Who}" FontWeight="Bold"/>
+                    <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Padding="0"
+                             TextWrapping="Wrap" FontFamily="Verdana" Background="Transparent"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="INPUTS">
+        <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Button DockPanel.Dock="Right" Content="Add input" Click="Add_Click"/>
+      <Button DockPanel.Dock="Right" Content="Refresh list" Click="Refresh_Click"/>
+      <ComboBox x:Name="Devices" DisplayMemberPath="Label" Margin="4" VerticalContentAlignment="Center"/>
+    </DockPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <ItemsControl x:Name="Rows">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+            <Border BorderBrush="{StaticResource Dim}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,8">
               <StackPanel>
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar Value="{Binding Level, Mode=OneWay}" Maximum="1" Height="10" Margin="0,6">
@@ -55,5 +93,44 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="NOTES">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Margin="4" Text="Notes for the game named on the SETUP tab."/>
+          <TextBox x:Name="NotesBox" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Verdana"
+                   VerticalScrollBarVisibility="Auto" Margin="4"/>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="SETUP">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="4">
+            <TextBlock Text="Claude API key (stored locked to your Windows account)"/>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Save key" Click="SaveKey_Click"/>
+              <PasswordBox x:Name="KeyBox" Margin="4"/>
+            </DockPanel>
+            <TextBlock x:Name="KeyText" Margin="4,0,4,12"/>
+            <TextBlock Text="Brain"/>
+            <ComboBox x:Name="ModelBox" Margin="4,4,4,12" DisplayMemberPath="Label"/>
+            <TextBlock Text="Game you are playing"/>
+            <TextBox x:Name="GameBox" Margin="4,4,4,12" LostFocus="Game_Changed"/>
+            <TextBlock Text="Capture card (for Look at my game)"/>
+            <ComboBox x:Name="CameraBox" Margin="4,4,4,4" DisplayMemberPath="Name"/>
+            <Button Content="Test a look" HorizontalAlignment="Left" Click="TestLook_Click"/>
+            <Image x:Name="LookPreview" MaxHeight="180" HorizontalAlignment="Left" Margin="4,4,4,12"/>
+            <TextBlock Text="Voice"/>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Hear it" Click="TestVoice_Click"/>
+              <ComboBox x:Name="VoiceBox" Margin="4"/>
+            </DockPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
   </DockPanel>
+  </Border>
+  <!-- scanlines -->
+  <Rectangle IsHitTestVisible="False" Fill="{StaticResource Scanlines}"/>
+  </Grid>
 </Window>
