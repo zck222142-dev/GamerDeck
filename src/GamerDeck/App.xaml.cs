@@ -10,6 +10,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += (_, error) =>
+        {
+            MessageBox.Show(error.Exception.Message, "GamerDeck ran into a problem");
+            error.Handled = MainWindow is { IsLoaded: true };
+            if (!error.Handled) Shutdown();
+        };
         // The update script passes the version it meant to install, so a failed update gets explained.
         int i = Array.IndexOf(e.Args, "--updated-to");
         if (i >= 0 && i + 1 < e.Args.Length && e.Args[i + 1] != Update.Updater.FullVersion)
