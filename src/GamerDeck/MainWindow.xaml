@@ -112,7 +112,7 @@
               <TextBlock Text="Model on this PC (needs the free Ollama app)"/>
               <ComboBox x:Name="LocalBox" Margin="4" DisplayMemberPath="Label"/>
               <WrapPanel>
-                <Button Content="Get Ollama" Click="GetOllama_Click"/>
+                <Button x:Name="OllamaButton" Content="Install Ollama" Click="InstallOllama_Click"/>
                 <Button x:Name="DownloadButton" Content="Download model" Click="Download_Click"/>
               </WrapPanel>
               <TextBlock x:Name="DownloadText" TextWrapping="Wrap" Margin="4,0,4,12"/>

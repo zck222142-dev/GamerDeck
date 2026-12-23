@@ -100,6 +100,17 @@ public sealed class Local
         return JsonNode.Parse(json)!;
     }
 
+    public async Task<bool> IsRunningAsync()
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            using var response = await _http.GetAsync(Server + "/api/version", timeout.Token);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return false; }
+    }
+
     /// <summary>Downloads a model, reporting progress as it goes.</summary>
     public async Task DownloadAsync(string model, IProgress<string> progress)
     {

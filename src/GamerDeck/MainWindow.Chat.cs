@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using GamerDeck.Ai;
@@ -128,10 +129,30 @@ public partial class MainWindow
         ClaudePanel.Visibility = local ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void GetOllama_Click(object sender, RoutedEventArgs e)
+    private async void InstallOllama_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("https://ollama.com/download/windows") { UseShellExecute = true }); }
-        catch (Exception ex) { DownloadText.Text = "Could not open the page: " + ex.Message; }
+        OllamaButton.IsEnabled = false;
+        try
+        {
+            if (await _local.IsRunningAsync())
+            {
+                DownloadText.Text = "Ollama is already installed and running. Press Download model.";
+                return;
+            }
+            var yes = MessageBox.Show(this,
+                "This downloads Ollama's own install script from ollama.com and runs it " +
+                "in a PowerShell window:\n\nirm https://ollama.com/install.ps1 | iex\n\nInstall Ollama now?",
+                "Install Ollama", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            if (yes != MessageBoxResult.Yes) return;
+
+            // Full path, so no other "powershell.exe" can be picked up by mistake.
+            var shell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+            Process.Start(new ProcessStartInfo(shell,
+                "-NoProfile -NoExit -Command \"irm https://ollama.com/install.ps1 | iex\"") { UseShellExecute = true });
+            DownloadText.Text = "Installing in the PowerShell window. When it's done, press Download model.";
+        }
+        catch (Exception ex) { DownloadText.Text = "Could not start the install: " + ex.Message; }
+        finally { OllamaButton.IsEnabled = true; }
     }
 
     private async void Download_Click(object sender, RoutedEventArgs e)

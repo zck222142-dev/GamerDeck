@@ -15,7 +15,7 @@ A gaming buddy for Windows. It will watch your game, listen, take notes and talk
 
 **Free, on your PC (the default)**
 
-1. On the **SETUP** tab press **Get Ollama** and install it.
+1. On the **SETUP** tab press **Install Ollama** (skip this if you already have it).
 2. Pick a model and press **Download model**.
 
 **Claude (paid)**
