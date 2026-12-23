@@ -7,7 +7,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.3.1</Version>
+    <Version>0.4.0</Version>
     <Copyright>Copyright © 2026 Referee_Kenobi</Copyright>
   </PropertyGroup>
   <!-- Both packages are Microsoft's own. -->

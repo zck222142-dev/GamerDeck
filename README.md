@@ -2,9 +2,9 @@
 
 A gaming buddy for Windows. It will watch your game, listen, take notes and talk back.
 
-## Works now (v0.3)
+## Works now (v0.4)
 
-- Chat with Claude, with replies read aloud in a Windows voice
+- Chat with a free model on your PC or with Claude, with replies read aloud in a Windows voice
 - **Look at my game:** sends one picture from your capture card with your message
 - Notes saved per game, compressed
 - Web search
@@ -13,8 +13,14 @@ A gaming buddy for Windows. It will watch your game, listen, take notes and talk
 
 ## Set up the brain
 
-1. Get an API key at <https://platform.claude.com>, add some credit and set a spending limit.
-2. Paste the key into the **SETUP** tab and press **Save key**.
+**Free, on your PC (the default)**
+
+1. On the **SETUP** tab press **Get Ollama** and install it.
+2. Pick a model and press **Download model**.
+
+**Claude (paid)**
+
+Get an API key at <https://platform.claude.com>, paste it into **SETUP** and press **Save key**.
 
 To talk instead of type on Windows 10 or 11, click the chat box and press **Windows + H**.
 
@@ -25,8 +31,11 @@ To talk instead of type on Windows 10 or 11, click the chat box and press **Wind
 
 ## What leaves your PC
 
-Your chat, your notes for the current game and any picture you include go to Anthropic.
-Web searches run there too. The app asks GitHub for updates. Your audio is not sent or saved.
+With the on-PC brain, your chat, notes and pictures stay on your PC. It cannot search the web.
+
+With Claude, your chat, notes for the current game and any picture you include go to Anthropic.
+
+The app asks GitHub for updates. Your audio is not sent or saved.
 
 ## Install
 

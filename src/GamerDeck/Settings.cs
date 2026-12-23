@@ -23,7 +23,8 @@ public class Settings
 {
     public List<InputSetting> Inputs { get; set; } = new();
     public bool AiMuted { get; set; }
-    public string Model { get; set; } = "claude-haiku-5-5";
+    public string Brain { get; set; } = "local";
+    public string LocalModel { get; set; } = "gemma4:e2b";
     public string Game { get; set; } = "Fallout 4";
     public string VoiceName { get; set; } = "";
     public string CameraId { get; set; } = "";

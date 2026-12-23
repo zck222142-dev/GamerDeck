@@ -105,14 +105,28 @@
       <TabItem Header="SETUP">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="4">
-            <TextBlock Text="Claude API key (stored locked to your Windows account)"/>
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Content="Save key" Click="SaveKey_Click"/>
-              <PasswordBox x:Name="KeyBox" Margin="4"/>
-            </DockPanel>
-            <TextBlock x:Name="KeyText" Margin="4,0,4,12"/>
             <TextBlock Text="Brain"/>
             <ComboBox x:Name="ModelBox" Margin="4,4,4,12" DisplayMemberPath="Label"/>
+
+            <StackPanel x:Name="LocalPanel">
+              <TextBlock Text="Model on this PC (needs the free Ollama app)"/>
+              <ComboBox x:Name="LocalBox" Margin="4" DisplayMemberPath="Label"/>
+              <WrapPanel>
+                <Button Content="Get Ollama" Click="GetOllama_Click"/>
+                <Button x:Name="DownloadButton" Content="Download model" Click="Download_Click"/>
+              </WrapPanel>
+              <TextBlock x:Name="DownloadText" TextWrapping="Wrap" Margin="4,0,4,12"/>
+            </StackPanel>
+
+            <StackPanel x:Name="ClaudePanel">
+              <TextBlock Text="Claude API key (stored locked to your Windows account)"/>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Save key" Click="SaveKey_Click"/>
+                <PasswordBox x:Name="KeyBox" Margin="4"/>
+              </DockPanel>
+              <TextBlock x:Name="KeyText" Margin="4,0,4,12"/>
+            </StackPanel>
+
             <TextBlock Text="Game you are playing"/>
             <TextBox x:Name="GameBox" Margin="4,4,4,12" LostFocus="Game_Changed"/>
             <TextBlock Text="Capture card (for Look at my game)"/>

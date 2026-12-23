@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using GamerDeck.Ai;
@@ -13,19 +14,27 @@ public partial class MainWindow
 {
     private readonly ObservableCollection<ChatLine> _chat = new();
     private readonly Claude _claude = new();
+    private readonly Local _local = new();
     private readonly Speaker _speaker = new();
     private double _spent;
 
     private void SetUpChat()
     {
         Chat.ItemsSource = _chat;
-        Say("GamerDeck", KeyStore.Load() is null
-            ? "Hi! Add your API key on the SETUP tab, then talk to me here."
-            : "Hi! Ready when you are.");
+        Say("GamerDeck", "Hi! Pick a brain on the SETUP tab, then talk to me here.");
 
         ModelBox.ItemsSource = Claude.Brains;
-        ModelBox.SelectedItem = Claude.Brains.FirstOrDefault(b => b.Id == _settings.Model) ?? Claude.Brains[0];
-        ModelBox.SelectionChanged += (_, _) => { _settings.Model = ((BrainChoice)ModelBox.SelectedItem).Id; _settings.Save(); };
+        ModelBox.SelectedItem = Claude.Brains.FirstOrDefault(b => b.Id == _settings.Brain) ?? Claude.Brains[0];
+        ModelBox.SelectionChanged += (_, _) =>
+        {
+            _settings.Brain = ((BrainChoice)ModelBox.SelectedItem).Id;
+            _settings.Save();
+            ShowBrainSetup();
+        };
+        LocalBox.ItemsSource = Local.Models;
+        LocalBox.SelectedItem = Local.Models.FirstOrDefault(l => l.Name == _settings.LocalModel) ?? Local.Models[0];
+        LocalBox.SelectionChanged += (_, _) => { _settings.LocalModel = ((LocalModel)LocalBox.SelectedItem).Name; _settings.Save(); };
+        ShowBrainSetup();
 
         GameBox.Text = _settings.Game;
         KeyText.Text = KeyStore.Load() is null ? "No key saved yet." : "A key is saved.";
@@ -76,8 +85,10 @@ public partial class MainWindow
     {
         var question = Input.Text.Trim();
         if (question.Length == 0 || !SendButton.IsEnabled) return;
-        var key = KeyStore.Load();
-        if (key is null) { Say("GamerDeck", "I need an API key first. It goes on the SETUP tab."); return; }
+        var brain = (BrainChoice)ModelBox.SelectedItem;
+        bool local = brain.Id == "local";
+        var key = local ? null : KeyStore.Load();
+        if (!local && key is null) { Say("GamerDeck", "I need an API key first. It goes on the SETUP tab."); return; }
 
         SendButton.IsEnabled = false;
         _speaker.Stop();
@@ -88,10 +99,12 @@ public partial class MainWindow
             byte[]? picture = null;
             if (LookBox.IsChecked == true) { Busy.Text = "Looking..."; picture = await Look(); }
             Busy.Text = "Thinking...";
-            var brain = (BrainChoice)ModelBox.SelectedItem;
-            var reply = await _claude.AskAsync(key, brain, GameBox.Text.Trim(), question, picture);
+            var game = GameBox.Text.Trim();
+            var reply = local
+                ? await _local.AskAsync(((LocalModel)LocalBox.SelectedItem).Name, game, question, picture)
+                : await _claude.AskAsync(key!, brain, game, question, picture);
             _spent += reply.Cost;
-            CostText.Text = $"About ${_spent:0.000} spent since opening";
+            CostText.Text = _spent > 0 ? $"About ${_spent:0.000} spent since opening" : "Free: running on this PC";
             Say("GamerDeck", reply.Text);
             if (!_ai.Muted) _speaker.Say(reply.Text.Split("\n\nSources:")[0], _settings.VoiceName);
         }
@@ -106,6 +119,34 @@ public partial class MainWindow
             SendButton.IsEnabled = true;
             Input.Focus();
         }
+    }
+
+    private void ShowBrainSetup()
+    {
+        bool local = ((BrainChoice)ModelBox.SelectedItem).Id == "local";
+        LocalPanel.Visibility = local ? Visibility.Visible : Visibility.Collapsed;
+        ClaudePanel.Visibility = local ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void GetOllama_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("https://ollama.com/download/windows") { UseShellExecute = true }); }
+        catch (Exception ex) { DownloadText.Text = "Could not open the page: " + ex.Message; }
+    }
+
+    private async void Download_Click(object sender, RoutedEventArgs e)
+    {
+        DownloadButton.IsEnabled = false;
+        try
+        {
+            await _local.DownloadAsync(((LocalModel)LocalBox.SelectedItem).Name,
+                new Progress<string>(text => DownloadText.Text = text));
+            // Let the last progress message land before replacing it.
+            await Task.Yield();
+            DownloadText.Text = "Ready. Go to the CHAT tab and say hello.";
+        }
+        catch (Exception ex) { DownloadText.Text = ex.Message; }
+        finally { DownloadButton.IsEnabled = true; }
     }
 
     private void ShowNotes()
