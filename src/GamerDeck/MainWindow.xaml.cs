@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using GamerDeck.Audio;
+using GamerDeck.Update;
 
 namespace GamerDeck;
 
@@ -14,6 +15,7 @@ public partial class MainWindow : Window
     private readonly Settings _settings = Settings.Load();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly Row _ai;
+    private readonly Updater _updater = new();
     private Hotkeys? _hotkeys;
     private Row? _waiting;
 
@@ -38,6 +40,12 @@ public partial class MainWindow : Window
         PreviewKeyDown += OnKey;
         _timer.Tick += (_, _) => UpdateMeters();
         _timer.Start();
+        UpdateText.Text = "Version " + Updater.FullVersion;
+        Loaded += async (_, _) =>
+        {
+            await CheckForUpdate();
+            if (Updater.UpdateProblem is not null) UpdateText.Text = Updater.UpdateProblem;
+        };
     }
 
     private void AddRow(AudioDevice device, bool muted, KeyBind? key)
@@ -114,6 +122,27 @@ public partial class MainWindow : Window
         _waiting.WaitingForKey = false;
         _waiting = null;
         RegisterKeys();
+    }
+
+    private async Task CheckForUpdate()
+    {
+        UpdateButton.IsEnabled = false;
+        var status = await _updater.CheckAsync();
+        UpdateText.Text = status.Error
+            ?? (status.Available ? $"Version {status.Latest} is ready. You have {status.Current}."
+                                 : $"Version {status.Current}. You're up to date.");
+        UpdateButton.Content = status.Available ? "Update now" : "Check for updates";
+        UpdateButton.IsEnabled = true;
+    }
+
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_updater.Status.Available) { await CheckForUpdate(); return; }
+        UpdateButton.IsEnabled = false;
+        UpdateText.Text = "Downloading the update...";
+        if (await _updater.ApplyAsync()) { Close(); return; }
+        UpdateText.Text = "Update failed: " + _updater.Status.Error;
+        UpdateButton.IsEnabled = true;
     }
 
     private static Row RowOf(object sender) => (Row)((FrameworkElement)sender).DataContext;

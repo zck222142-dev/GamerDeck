@@ -1,0 +1,50 @@
+# Builds the installer and the update file.
+#  - Push to main with a new <Version> in GamerDeck.csproj: publishes a release.
+#  - Push to any other branch: publishes a beta, which the Update button ignores.
+name: Release
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Pick the version
+        id: plan
+        shell: bash
+        run: |
+          V="$(grep -oP '(?<=<Version>)[^<]+' src/GamerDeck/GamerDeck.csproj)"
+          PRE=false
+          if [ "$GITHUB_REF_NAME" != "main" ]; then V="$V-beta.$GITHUB_RUN_NUMBER"; PRE=true; fi
+          NEW=true
+          if gh release view "v$V" >/dev/null 2>&1; then NEW=false; fi
+          { echo "version=$V"; echo "pre=$PRE"; echo "new=$NEW"; } >> "$GITHUB_OUTPUT"
+      - name: Build the app
+        shell: pwsh
+        run: |
+          dotnet publish src/GamerDeck -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.plan.outputs.version }} -o out/app
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path out/app/* -DestinationPath GamerDeck-win-x64.zip
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          dotnet publish src/GamerDeck.Setup -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.plan.outputs.version }} "-p:PayloadZip=$env:GITHUB_WORKSPACE\GamerDeck-win-x64.zip" -o out/setup
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item out/setup/GamerDeck-Setup.exe GamerDeck-Setup.exe
+      - name: Publish release
+        if: steps.plan.outputs.new == 'true'
+        shell: bash
+        run: |
+          FLAGS="--generate-notes"
+          if [ "${{ steps.plan.outputs.pre }}" = "true" ]; then FLAGS="--prerelease --generate-notes"; fi
+          gh release create "v${{ steps.plan.outputs.version }}" GamerDeck-Setup.exe GamerDeck-win-x64.zip \
+            --target "$GITHUB_SHA" --title "GamerDeck v${{ steps.plan.outputs.version }}" $FLAGS

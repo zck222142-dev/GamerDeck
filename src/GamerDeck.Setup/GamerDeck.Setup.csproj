@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- GamerDeck-Setup.exe: our own Windows installer (WinForms, Microsoft's UI library). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>GamerDeck-Setup</AssemblyName>
+    <RootNamespace>GamerDeck.Setup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Copyright>Copyright © 2026 Referee_Kenobi</Copyright>
+  </PropertyGroup>
+  <!-- The release build passes -p:PayloadZip=... so the app files go inside the setup exe. -->
+  <ItemGroup Condition="'$(PayloadZip)' != '' and Exists('$(PayloadZip)')">
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" />
+  </ItemGroup>
+</Project>

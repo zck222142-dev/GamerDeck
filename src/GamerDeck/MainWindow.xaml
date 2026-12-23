@@ -9,6 +9,10 @@
       <Button DockPanel.Dock="Right" Content="Refresh list" Click="Refresh_Click"/>
       <ComboBox x:Name="Devices" DisplayMemberPath="Label" Margin="4" VerticalContentAlignment="Center"/>
     </DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <Button x:Name="UpdateButton" DockPanel.Dock="Right" Content="Check for updates" Click="Update_Click"/>
+      <TextBlock x:Name="UpdateText" VerticalAlignment="Center" Margin="4" TextWrapping="Wrap"/>
+    </DockPanel>
     <TextBlock x:Name="Message" DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="4,8,4,0"/>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <ItemsControl x:Name="Rows">
