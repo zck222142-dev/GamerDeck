@@ -24,6 +24,8 @@ public class Settings
     public List<InputSetting> Inputs { get; set; } = new();
     public bool AiMuted { get; set; }
     public string Brain { get; set; } = "local";
+    public uint TalkKey { get; set; } = 0x77; // F8
+    public string TalkMicId { get; set; } = "";
     public string LocalModel { get; set; } = "gemma4:e2b";
     public string Game { get; set; } = "Fallout 4";
     public string VoiceName { get; set; } = "";

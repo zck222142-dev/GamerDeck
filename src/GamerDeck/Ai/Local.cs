@@ -111,6 +111,29 @@ public sealed class Local
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return false; }
     }
 
+    /// <summary>Turns speech into text on this PC. Needs the E2B model, the one that can hear.</summary>
+    public async Task<string> TranscribeAsync(byte[] wav)
+    {
+        var form = new MultipartFormDataContent
+        {
+            { new StringContent("gemma4:e2b"), "model" },
+            { new StringContent("en"), "language" },
+            { new ByteArrayContent(wav), "file", "speech.wav" }
+        };
+        using var response = await Reach(() => _http.PostAsync(Server + "/v1/audio/transcriptions", form));
+        var json = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            string? why = null;
+            try { why = JsonNode.Parse(json)?["error"] is JsonObject error ? (string?)error["message"] : null; }
+            catch (System.Text.Json.JsonException) { }
+            if (why?.Contains("not found") == true)
+                why = "Hearing needs Gemma 4 E2B. Pick it on the SETUP tab and press Download model.";
+            throw new InvalidOperationException(why ?? $"Ollama error {(int)response.StatusCode}. Updating Ollama may help.");
+        }
+        return ((string?)JsonNode.Parse(json)?["text"])?.Trim() ?? "";
+    }
+
     /// <summary>Downloads a model, reporting progress as it goes.</summary>
     public async Task DownloadAsync(string model, IProgress<string> progress)
     {

@@ -2,7 +2,9 @@
 
 A gaming buddy for Windows. It will watch your game, listen, take notes and talk back.
 
-## Works now (v0.4)
+## Works now (v0.5)
+
+- Push to talk (F8 by default): your speech is turned into text on your PC by Gemma 4 E2B
 
 - Chat with a free model on your PC or with Claude, with replies read aloud in a Windows voice
 - **Look at my game:** sends one picture from your capture card with your message
@@ -22,11 +24,11 @@ A gaming buddy for Windows. It will watch your game, listen, take notes and talk
 
 Get an API key at <https://platform.claude.com>, paste it into **SETUP** and press **Save key**.
 
-To talk instead of type on Windows 10 or 11, click the chat box and press **Windows + H**.
+To talk, hold **F8**, speak and let go. Change the key or mic on the **SETUP** tab.
 
 ## Not built yet
 
-- Hearing your mic and the game by itself
+- Writing down what the game says
 - Watching all the time and pausing in cutscenes
 
 ## What leaves your PC
@@ -35,7 +37,7 @@ With the on-PC brain, your chat, notes and pictures stay on your PC. It cannot s
 
 With Claude, your chat, notes for the current game and any picture you include go to Anthropic.
 
-The app asks GitHub for updates. Your audio is not sent or saved.
+The app asks GitHub for updates. Push-to-talk audio goes only to Ollama on your PC and is not saved.
 
 ## Install
 

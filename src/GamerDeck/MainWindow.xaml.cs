@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         _timer.Tick += (_, _) => UpdateMeters();
         _timer.Start();
         SetUpChat();
+        SetUpTalk();
         UpdateText.Text = "Version " + Updater.FullVersion;
         Loaded += async (_, _) =>
         {
@@ -202,6 +203,8 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         _timer.Stop();
+        _talkTimer.Stop();
+        if (_talkIsTemporary) _talk?.Dispose();
         _speaker.Dispose();
         _settings.Game = GameBox.Text.Trim();
         _settings.Save();

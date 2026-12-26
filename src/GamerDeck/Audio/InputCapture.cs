@@ -29,6 +29,22 @@ public sealed class InputCapture : IDisposable
     public float Level => _level;
     public bool Working => _working;
 
+    private readonly object _gate = new();
+    private List<short>? _recording; // in memory only, while the talk key is held
+
+    public void StartRecording() { lock (_gate) _recording = new(16000 * 10); }
+    public int RecordedSamples { get { lock (_gate) return _recording?.Count ?? 0; } }
+
+    public short[] StopRecording()
+    {
+        lock (_gate)
+        {
+            var samples = _recording?.ToArray() ?? Array.Empty<short>();
+            _recording = null;
+            return samples;
+        }
+    }
+
     private void Run()
     {
         while (!_stop.IsSet)
@@ -72,6 +88,7 @@ public sealed class InputCapture : IDisposable
                         if (frames > samples.Length) samples = new short[frames];
                         Marshal.Copy(data, samples, 0, (int)frames);
                         peak = Math.Max(peak, Peak(samples.AsSpan(0, (int)frames)));
+                        lock (_gate) _recording?.AddRange(samples.AsSpan(0, (int)frames));
                     }
                     capture.ReleaseBuffer(frames);
                     capture.GetNextPacketSize(out next);

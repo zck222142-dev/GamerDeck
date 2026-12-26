@@ -82,9 +82,9 @@ public partial class MainWindow
         ChatScroll.ScrollToEnd();
     }
 
-    private async Task Send()
+    private async Task Send(string? spoken = null, bool typed = true)
     {
-        var question = Input.Text.Trim();
+        var question = (spoken ?? Input.Text).Trim();
         if (question.Length == 0 || !SendButton.IsEnabled) return;
         var brain = (BrainChoice)ModelBox.SelectedItem;
         bool local = brain.Id == "local";
@@ -94,7 +94,7 @@ public partial class MainWindow
         SendButton.IsEnabled = false;
         _speaker.Stop();
         Say("You", question);
-        Input.Clear();
+        if (typed) Input.Clear();
         try
         {
             byte[]? picture = null;
@@ -112,13 +112,13 @@ public partial class MainWindow
         catch (Exception e)
         {
             Say("GamerDeck", "Something went wrong: " + e.Message);
-            Input.Text = question;
+            if (typed) Input.Text = question;
         }
         finally
         {
             Busy.Text = "";
             SendButton.IsEnabled = true;
-            Input.Focus();
+            if (typed) Input.Focus();
         }
     }
 

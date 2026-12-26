@@ -127,6 +127,9 @@
               <TextBlock x:Name="KeyText" Margin="4,0,4,12"/>
             </StackPanel>
 
+            <TextBlock Text="Push to talk: your mic"/>
+            <ComboBox x:Name="TalkMicBox" Margin="4" DisplayMemberPath="Name"/>
+            <Button x:Name="TalkKeyButton" HorizontalAlignment="Left" Margin="4,4,4,12" Click="SetTalkKey_Click"/>
             <TextBlock Text="Game you are playing"/>
             <TextBox x:Name="GameBox" Margin="4,4,4,12" LostFocus="Game_Changed"/>
             <TextBlock Text="Capture card (for Look at my game)"/>
